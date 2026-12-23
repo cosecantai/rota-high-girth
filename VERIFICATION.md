@@ -1,8 +1,8 @@
-# Verification record · lean-end-to-end worktree
+# Verification record · private manuscript revision
 
-[Paper](paper/rota_high_girth.pdf) · [Coverage by theorem](README.md#what-is-verified) · [Review](REVIEW.md)
+[Paper](paper/rota_high_girth.pdf) · [Coverage by theorem](README.md#what-is-verified) · [Review](REVIEW.md) · [Literature comparison](NOVELTY.md)
 
-Lean 4.36.0 and Mathlib v4.36.0, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The local build succeeded. All 137 public theorems use only standard Lean axioms. Theorem 1.1 and both forms of Theorem 1.2 have no extra proof obligations. The PDF and TeX in this worktree preserve the earlier v0.1.0 coverage description.
+Lean 4.36.0 and Mathlib v4.36.0, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The local build succeeded. All 137 public theorems use only standard Lean axioms. Theorem 1.1 and both forms of Theorem 1.2 have no extra proof obligations. The revised manuscript describes the checked construction. The examples in Section 6 are separate from the audit.
 
 ## Reproducible verification
 
@@ -201,4 +201,4 @@ Run `python3 paper/check_paths.py` with assertions enabled.
 4 {'grids': 550896, 'triples': 1244544, 'first_rows': 758112, 'second_rows': 256608, 'survived': 136512, 'endpoint': 93312, 'multiple_rows': 9216}
 ```
 
-See the [technical review](REVIEW.md) for the design and limits of these checks. The manuscript and Lean code cover different parts of the argument.
+See the [technical review](REVIEW.md) for the design and limits of these checks. The revised manuscript uses the proof sources from `26a0fcb` without changes to the Lean project. The audit checks the stated formal results. It does not assess historical priority, every illustrative example or the prose of the manuscript.

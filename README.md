@@ -1,17 +1,16 @@
 # Exact rainbow basis decompositions in high-girth matroids
 
-**Cosecant AI · Private working paper · v0.1.0 · 22 December 2026**
+**Cosecant AI · Private manuscript revision after v0.1.0 · 22 December 2026**
 
-[Read the PDF](paper/rota_high_girth.pdf) · [LaTeX](paper/rota_high_girth.tex) · [Proof review](REVIEW.md) · [Lean](RotaHighGirth.lean) · [Check results](VERIFICATION.md)
+[Read the PDF](paper/rota_high_girth.pdf) · [LaTeX](paper/rota_high_girth.tex) · [Proof review](REVIEW.md) · [Novelty review](NOVELTY.md) · [Lean](RotaHighGirth.lean) · [Check results](VERIFICATION.md)
 
 The manuscript gives all n basis columns when the original rank-n matroid has girth at least n − 1 and each label belongs to at most n/2 − 120 rows. A second result gives a concentration condition on any counterexample at this girth.
 
-The argument switches alternating paths between columns while retaining individual row occurrences. It then counts configurations involving a third column. The concentration theorem has a different hypothesis and uses a probabilistic construction.
+The argument switches alternating paths between columns while retaining individual row occurrences. It then counts configurations involving a third column. The spread theorem uses a different hypothesis. A deterministic coloring reserves columns that omit selected pairs of labels.
 
 ## What is verified
 
-The `lean-end-to-end` worktree extends the private v0.1.0 snapshot.
-**Lean proves both main results end to end.** The verification paragraph in the unchanged v0.1.0 PDF and TeX describes that earlier release. This branch supersedes its coverage report.
+**Lean proves both main results end to end.** The revised paper follows the deterministic proof and gives the counterexample form of the spread result.
 
 - [Theorem 1.1](RotaHighGirth/Pencil.lean) is `RotaHighGirth.boundedGrid`. For each used label the integer condition is twice the number of rows containing it, plus 240, at most n.
 - [Theorem 1.2](RotaHighGirth/Light.lean) is `RotaHighGirth.spreadGrid`. It uses the average number of occurrences outside every n-element subset of the row union, with threshold 10⁴ n^(4/5). The equivalent counterexample theorem `RotaHighGirth.concentration` gives the strict lower bound n² − 10⁴ n^(9/5) on the number of occurrences inside some n labels.
@@ -35,11 +34,11 @@ Both grid statements use only Lean and Mathlib definitions. They take a matroid 
 | [Balance](RotaHighGirth/SpreadBalance.lean), [Robust](RotaHighGirth/SpreadRobust.lean) | Keep the reservations, balance heavy labels, then optimize cost within a bounded number of changed memberships. |
 | [Selection](RotaHighGirth/SpreadSelection.lean), [Light](RotaHighGirth/Light.lean) | Construct the light-pair family and prove Theorem 1.2 in both forms. |
 
-## How the formal argument differs
+## Details of the formal proof
 
 Corollary 2.4 uses the manuscript’s ten-switch hypothesis. `Reach` charges two units per connected alternating path, so `Local M B G 20` excludes any cheaper proper grid reachable from G in at most ten moves. The theorem `Reach.intrusion_le` bounds the resulting number of new column memberships.
 
-The proof of Theorem 1.2 replaces the paper's random sampling with a deterministic construction. An exponential potential bounds how many labels of any color a row can contain. Reserving columns for repeated pairs of colors guarantees enough joint omissions. The formal local search minimizes 21 times the grid cost plus the number of new column memberships relative to the balanced grid. A cost decrease then beats any change of at most 20 memberships. Each path switch introduces at most two, giving the ten-switch budget.
+Theorem 1.2 uses a deterministic construction in both the revised paper and Lean. An exponential potential bounds how many labels of any color a row can contain. Reserving columns for repeated pairs of colors guarantees enough joint omissions. The formal local search minimizes 21 times the grid cost plus the number of new column memberships relative to the balanced grid. A cost decrease then beats any change of at most 20 memberships. Each path switch introduces at most two, giving the ten-switch budget.
 
 The Lean results verify the two statements. They do not certify every intermediate argument in the manuscript, the separate example family in Section 6, literature claims or novelty.
 
@@ -67,8 +66,8 @@ The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers
 
 ## Review status
 
-- **Done.** Manuscript, internal proof and literature review, executable diagnostics, end-to-end Lean verification of Theorems 1.1 and 1.2, Corollary 2.4 and axiom audit.
-- **Current.** The private development branch contains the formal proofs. The v0.1.0 prerelease is unchanged.
-- **Remaining.** Before another release, reconcile the manuscript with the formal construction. Verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
+- **Done.** Internal review, finite diagnostics, end-to-end Lean verification of Theorems 1.1 and 1.2 and Corollary 2.4, revised manuscript and PDF, and [literature comparison](NOVELTY.md) dated 22 December 2026.
+- **Current.** Private `manuscript-review` branch based on verified commit `26a0fcb`. The revised proof uses deterministic color reservations. Section 6 separates both tests from the paving cases. The v0.1.0 release is unchanged.
+- **Remaining.** Review the three-column count, the local search budget and the examples in Section 6. Obtain independent human review of the mathematics and priority, then confirm citations, contributors, authorship and distribution terms before submission.
 
 The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository is private. No public reuse license is granted by this release.

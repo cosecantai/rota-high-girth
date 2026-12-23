@@ -50,9 +50,11 @@ if each element occurs in at most $n/2-120$ input bases. We also prove a
 concentration condition without a multiplicity cap. In any counterexample
 of rank $n\ge3$ with the same girth bound, some $n$ elements account for
 more than $n^2-10^4 n^{9/5}$ occurrences. The key estimate counts paths
-that remain available after transferring a rank defect twice. A random
-choice of forbidden labels, followed by a bounded number of switches,
-gives the second result.
+that remain available after transferring a rank defect twice. For the
+second result, a deterministic colouring reserves columns that omit
+specified pairs of labels. A penalty for changed memberships protects
+these omissions during local improvement. Both theorems are formalized
+in Lean 4.
 \par\medskip
 \noindent{\small\textit{Mathematics Subject Classification (2020).}
 05B35, 05C70.\quad \textit{Keywords.} Rota's basis conjecture, girth.}
@@ -115,6 +117,16 @@ bases with girth at least $n-o(\sqrt n)$ and maximum multiplicity
 $o(\sqrt n)$. Montgomery and Sauermann~\cite{MS} obtained $n-o(n)$
 disjoint rainbow bases without either restriction. We seek all $n$
 columns simultaneously under the two sets of conditions above.
+
+The distinction from the paving case concerns a single unit of girth.
+At girth $n$ the matroid is paving. At girth $n-1$ an $n$-element
+column can have deficiency two, and a circuit of size $n-1$ can
+leave a single coloop in a deficient column of rank $n-1$.
+These are the two additional cases in the local argument below.
+The spread hypothesis also allows a label common to every row.
+For example, in a uniform matroid take one common label and otherwise
+disjoint rows. Then $D=n-2+1/n$, which meets the spread bound for
+sufficiently large $n$, while the common label violates the cap.
 
 \paragraph{Proof strategy.}
 A proper grid forbids repeated labels within a column, but may have
@@ -583,8 +595,7 @@ This gives $0.72w\le21$, contradicting $w>37$.
 Assume $D\ge10^4n^{4/5}$ throughout this section. Define
 \[
  h=\lfloor D/1000\rfloor,\qquad
- p=\frac{h}{4n},\qquad
- r=\frac{hp^2}{2}=\frac{h^3}{32n^2}.
+ r=\frac{h^3}{32n^2}.
 \]
 We have $n\ge10^{20}$, $9n^{4/5}\le h\le n/1000$ and $D\ge1000h$.
 A label is \emph{light} if $m_e\le n-h$ and \emph{heavy} otherwise.
@@ -600,27 +611,42 @@ simultaneously absent from at least $r$ of the first $h$ columns.
 \end{lemma}
 
 \begin{proof}
-For each of those columns choose a random forbidden set by including
-every light label with probability $p$, independently over labels and
-columns. We require that each set contain at most $h$ labels of each
-row and that each distinct pair of light labels belong jointly to at
-least $r$ sets.
+First colour the labels with $k=\lfloor 5n/h\rfloor+1$ colours so
+that each row contains at most $h/2$ labels of any one colour.
+To do this, colour one label at a time, using the same colour for all
+its occurrences. For the set $S$ already coloured, let $a_{ic}$ count
+its labels of colour $c$ in row $i$. Use the potential
+\[
+ \Psi=\sum_{i=1}^n\sum_{c=1}^k
+     \exp\left(a_{ic}+\frac{2}{k}|B_i\dif S|\right).
+\]
+For a row containing the next label, the average multiplier of each
+summand over the $k$ choices is
+\[
+ e^{-2/k}\bigl(1+(e-1)/k\bigr)\le 1,
+\]
+since $e-1<2$ and $1+x\le e^x$. Other summands stay fixed.
+Choose a colour for which $\Psi$ does not increase. At the end
+\[
+ \exp(a_{ic})\le nk\exp(2n/k)\le \exp(h/2).
+\]
+Indeed $2n/k\le2h/5$ and $\log(nk)\le2\log n\le h/10$, using
+$k\le n$, $n\ge10^{20}$ and $h\ge9n^{4/5}$.
+This proves the claimed row bound.
 
-The probability of violating the first condition is at most
+Assign $b=\lfloor r\rfloor+1$ of the first $h$ columns to each
+ordered pair of colours, including equal colours, with no column used
+twice. There is room since $kh\le5n+h\le5.001n$ and
+$h^3\ge400n^2$ imply
 \[
- nh\binom nh p^h\le n^2(3/4)^h.
+ k^2 b\le \frac{26n^2}{h^2}
+      \left(\frac{h^3}{32n^2}+1\right)
+ \le \left(\frac{26}{32}+\frac{26}{400}\right)h<h .
 \]
-Indeed the term of degree $h$ in $(1+h/n)^n\le e^h$ gives
-$\binom nh\le(en/h)^h$. For a fixed pair let $Z$ count the sets
-containing it. Then $\mathbb E[2^{-Z}]=(1-p^2/2)^h\le e^{-r}$, so
-\[
- \Pr[Z<r]\le 2^r e^{-r}\le e^{-hp^2/8}
-\]
-using $\log 2<3/4$. There are at most $n^4$ pairs.
-To see the two failure bounds sum to less than one, put $x=n^{1/5}\ge10^4$.
-Then $\log n\le 5x$ and $hp^2/8=h^3/(128n^2)\ge5x^2$. Thus the two
-logarithms are bounded by $10x-9x^4/4$ and $20x-5x^2$, respectively,
-both less than $-1$. Fix suitable forbidden sets.
+Assign any remaining columns among the first $h$ to an arbitrary pair.
+In each assigned column forbid the light labels of either colour.
+This excludes at most $h$ labels from each row and forbids any two
+light labels together in at least $b$ columns.
 
 Construct the first $h$ columns by removing matchings successively
 from the row--label graph. After $s<h$ matchings require all row
@@ -679,24 +705,35 @@ and each is absent from at most $h$ columns. The maximum number of
 heavy omissions among unreserved columns is now at most
 $2nh/(n-h)+1\le4h$.
 
-From this balanced grid, whenever a sequence of at most ten moves
-has a cheaper endpoint, perform the whole sequence, allowing the
-intermediate cost to rise. The integer cost starts at most $5n$,
-so there are at most $50n$ moves in all. At termination the required
-local minimality holds.
+Write $G_0$ for this balanced grid. For proper grids $V,W$ define
+\[
+ I(V,W)=\sum_j |W_j\dif V_j|,
+\]
+where $V_j,W_j$ are the label sets of column $j$. This counts the
+new column memberships. It satisfies the triangle inequality and
+equals the number of lost memberships, since column sizes are fixed.
+A single alternating-path switch adds just two memberships, regardless
+of its length.
 
-A single move deletes just two column--label memberships and inserts
-two others, even if it changes many row entries. Counting up to ten
-further moves, there are at most $100n+20\le120n$ deletions and as
-many insertions after balancing. Each newly atypical unreserved column
-has suffered more than $h$ deletions. There are at most $120n/h\le h$
-of these, since $h^2\ge120n$. Allowing also the $h$ reserved columns
+Choose a proper grid $G$ minimizing $21\Phi(G)+I(G_0,G)$.
+Any endpoint of at most ten moves from $G$ adds at most $20$ to
+the second term. A strict drop in the integer cost $\Phi$ would save
+at least $21$ in the first term. Thus $G$ has the required local
+minimality. Comparison with $G_0$ gives
+$I(G_0,G)\le21\Phi(G_0)\le105n$.
+For any grid $W$ within ten moves of $G$ we therefore have
+$I(G_0,W)\le105n+20\le120n$.
+
+Every newly atypical unreserved column has lost more than $h$ heavy
+memberships relative to $G_0$. There are at most $120n/h\le h$ such
+columns, since $h^2\ge120n$. Allowing for the $h$ reserved columns
 proves (i).
 
 Every disjoint family in (ii) had at least $rt$ joint omissions after
-balancing. Each insertion can destroy at most one such omission for
-this family, and deletions destroy none. The bound holds even for a
-family chosen after all moves.
+balancing. Each lost joint omission requires a new membership of an endpoint
+in that column. Disjointness lets each new membership account for
+at most one loss. The bound $I(G_0,W)\le120n$ therefore proves (ii),
+even for a family chosen after $W$ is known.
 \end{proof}
 
 \subsection{Finding active paths with light endpoints}
@@ -772,9 +809,10 @@ the result.
 \section{Examples outside the paving cases}\label{sec:example}
 
 We give examples for every $n\ge242$ and each integer
-$1\le s\le n/2-120$. They have girth exactly $n-1$ and maximum
-multiplicity $s$. The purpose is to separate hypotheses. A separation
-alone does not establish priority.
+$1\le s\le n-1$. They have girth exactly $n-1$ and maximum
+multiplicity $s$. Varying $s$ exhibits both the bounded-multiplicity
+case and, at sufficiently large rank, instances covered by the
+spread condition alone among our two tests.
 
 Take a set $L$ of $n-3$ labels, and six further disjoint classes
 $E_{ab}$, one for each edge $ab$ of the complete graph on
@@ -803,6 +841,17 @@ at least two labels. All sets of size $n-2$ contain some edge type
 and satisfy \eqref{eq:lift}. For two labels $a,b$ of one edge type,
 $L\cup\{a,b\}$ is a circuit of size $n-1$. In particular $M$ is simple
 and is not paving.
+
+Only the designated label of type $12$ can repeat. The $n$ most
+frequent labels therefore account for $s+n-1$ occurrences, so
+\[
+ D=n-\frac{s+n-1}{n}\ge n-2.
+\]
+For $s\le n/2-120$ the first theorem applies at every rank in this
+family. For $s=n-1$ the multiplicity cap fails, but the second theorem
+applies for all sufficiently large $n$, since
+$(n-2)/n^{4/5}$ tends to infinity. Even at this endpoint the last row
+supplies a second distinct label of type $12$.
 
 The two sets
 \[
@@ -838,18 +887,31 @@ The two sufficient conditions leave open the case of unrestricted
 overlap at girth $n-1$. Neither constant is claimed optimal.
 The Cosecant AI research system developed the switching and
 concentration arguments. OpenAI Codex assisted with the proof audit,
-literature comparison, example family and manuscript. This private
+deterministic construction, Lean formalization, literature comparison,
+example family and manuscript. This private
 working paper awaits independent human mathematical review and final
 contributor approval.
 
-\paragraph{Formal verification of selected steps.}
-The Lean 4 project \texttt{RotaHighGirth} checks row preservation and
-the effect of two switches on untouched rows, the double count of
-absent pairs, the sum of the losses in the three-column count, and
-the final numerical contradiction in Section~\ref{sec:cap}. These
-checks take the structural estimates as hypotheses. The matroid
-arguments, the survival of whole paths, and the concentration
-argument remain on paper. Neither theorem has been fully formalized.
+\paragraph{Formal verification.}
+With Lean 4.36.0 and Mathlib v4.36.0 the project
+\texttt{RotaHighGirth} proves \cref{thm:cap,thm:spread}
+as \texttt{boundedGrid} and \texttt{spreadGrid}.
+The declaration \texttt{concentration} gives the strict inequality
+for counterexamples. The girth condition is imposed on circuits in
+the original matroid. Each path in the formal proof is connected,
+and a budget of twenty units at two per switch encodes the ten moves
+of \cref{sec:setup}. The proof includes the simultaneous switches of
+\cref{lem:path}, the bound of \cref{cor:far}, and the deterministic
+construction in \cref{sec:spread}. The spread calculation uses
+$(\sum_i |B_i\dif U|)^5\ge 10^{20}n^9$ and converts back to real
+powers in the final statements.
+
+The audit restates the two grid conclusions in row-first order.
+The only axioms reported are propositional extensionality, classical
+choice and quotient soundness. Run \texttt{python3 scripts/verify.py}
+in the project to reproduce the checks. The example family in
+\cref{sec:example} and the literature comparisons are outside this
+formal verification.
 
 \begin{thebibliography}{9}
 \small
