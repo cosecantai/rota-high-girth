@@ -1,0 +1,891 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxmath}
+\usepackage[margin=1in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{15375A}
+\definecolor{teal}{HTML}{00605D}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdfauthor={Cosecant AI},
+  pdftitle={Exact rainbow basis decompositions in high-girth matroids}]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{ink}\footnotesize\textsc{Cosecant AI}}
+\fancyhead[R]{\color{ink}\footnotesize Exact rainbow basis decompositions in high-girth matroids}
+\fancyfoot[L]{\color{ink}\footnotesize Private working paper \enspace\textbullet\enspace 22 December 2026}
+\fancyfoot[R]{\color{ink}\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\rk}{rk}
+\newcommand{\bad}[1]{\textcolor{ink}{\boldsymbol{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\dif}{\setminus}
+\setlist[enumerate]{leftmargin=1.9em,itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{1.3em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{teal}\sffamily\bfseries Cosecant AI}
+\hfill{\color{ink}\sffamily\small Private working paper \enspace\textbullet\enspace 22 December 2026}
+\par\vspace{3pt}\hrule height .5pt\vspace{19pt}
+{\noindent\color{ink}\LARGE\bfseries Exact rainbow basis decompositions\\[2pt]
+in high-girth matroids\par}
+\vspace{13pt}
+\noindent\textbf{Abstract.}
+Given $n$ bases of a rank-$n$ matroid with no circuit of size below $n-1$,
+we prove that their occurrences can be partitioned into $n$ rainbow bases
+if each element occurs in at most $n/2-120$ input bases. We also prove a
+concentration condition without a multiplicity cap. In any counterexample
+of rank $n\ge3$ with the same girth bound, some $n$ elements account for
+more than $n^2-10^4 n^{9/5}$ occurrences. The key estimate counts paths
+that remain available after transferring a rank defect twice. A random
+choice of forbidden labels, followed by a bounded number of switches,
+gives the second result.
+\par\medskip
+\noindent{\small\textit{Mathematics Subject Classification (2020).}
+05B35, 05C70.\quad \textit{Keywords.} Rota's basis conjecture, girth.}
+
+\section{Two sufficient conditions}\label{sec:results}
+Write $B_1,\ldots,B_n$ for prescribed bases of a rank-$n$ matroid $M$.
+We call the elements of $E=\bigcup_i B_i$ \emph{labels}, and write
+$m_e=|\{i:e\in B_i\}|$. The occurrences $(i,e)$ are distinct even when
+their labels agree. We may restrict $M$ to $E$, since this preserves all
+relevant ranks and cannot create a shorter circuit. A \emph{full grid} is
+an $n\times n$ array with row $i$ a permutation of $B_i$ and every column
+a basis. Equivalently, it partitions the occurrences into $n$ bases that
+are rainbow for the row colours. Rota's basis conjecture asks for such
+a grid in general.
+
+Here the \emph{girth} is the least size of a circuit in $M$, with value
+$\infty$ if there are no circuits. In particular it is measured before
+making copies of any repeated labels.
+
+\begin{theorem}[Bounded multiplicity]\label{thm:cap}
+Suppose $M$ has girth at least $n-1$. If $m_e\le n/2-120$ for all $e\in E$,
+then there is a full grid.
+\end{theorem}
+
+For positive $n$ this hypothesis first permits an instance at $n=242$.
+In particular it includes all disjoint inputs at these girths and ranks $n\ge242$.
+Our second condition measures how much of the input lies outside
+the $n$ most frequent labels. Set
+\begin{equation}\label{eq:D}
+ D=\min_{\substack{U\subseteq E\\|U|=n}}
+       \frac1n\sum_{i=1}^n |B_i\dif U|
+   =n-\frac1n\max_{\substack{U\subseteq E\\|U|=n}}\sum_{e\in U}m_e .
+\end{equation}
+The maximizing set need not be a basis.
+
+\begin{theorem}[Spread]\label{thm:spread}
+Let $n\ge3$ and suppose $M$ has girth at least $n-1$. If
+$D\ge 10^4 n^{4/5}$ then there is a full grid. Equivalently, if no full
+grid exists, some $n$ labels have total multiplicity strictly greater
+than $n^2-10^4 n^{9/5}$.
+\end{theorem}
+
+The numerical threshold in \cref{thm:spread} is large.
+Indeed $D<n$, so the sufficient condition requires $n>10^{20}$.
+Its point is asymptotic. In a family of counterexamples, $n$ labels
+would have to account for a fraction $1-O(n^{-1/5})$ of the input.
+
+\paragraph{Context.}
+Wild~\cite{Wild} proved the conjecture for strongly base-orderable
+matroids. Geelen and Humphries~\cite{GH} proved a stronger version for
+disjoint bases of paving matroids, where the girth is at least $n$.
+Lin~\cite[Theorems 1.1 and 1.2]{Lin} gives exact decompositions for disjoint
+bases of split matroids and for arbitrary overlaps when the simplification
+on the used labels or its dual is paving. Our hypotheses allow a circuit
+of size $n-1$. In \cref{sec:example} we give a family outside these
+structural hypotheses.
+
+Friedman and McGuinness~\cite{FM} obtained $n-o(n)$ disjoint rainbow
+bases with girth at least $n-o(\sqrt n)$ and maximum multiplicity
+$o(\sqrt n)$. Montgomery and Sauermann~\cite{MS} obtained $n-o(n)$
+disjoint rainbow bases without either restriction. We seek all $n$
+columns simultaneously under the two sets of conditions above.
+
+\paragraph{Proof strategy.}
+A proper grid forbids repeated labels within a column, but may have
+dependent columns. A switch along a two-colour path preserves properness
+as in the path operations for overlapping bases in~\cite{Lin}.
+We choose a grid with no cheap local improvement and move a defect from
+one column to another. The main estimate, \cref{lem:count}, uses
+a third column that misses both endpoints of many switches between
+the first two. We count how often two paths force the same hyperplane
+to contain two prescribed outside labels.
+For \cref{thm:cap}, averaging finds the third column.
+For \cref{thm:spread}, we first arrange simultaneous omissions for
+pairs of labels with enough unused positions, then preserve enough
+of them during local improvement.
+
+\section{Switches and the geometry of a defect}\label{sec:setup}
+
+From now on take $n\ge3$ and assume the girth bound.
+Write $\rk$ for the rank function, $\cl(X)=\{z:\rk(X\cup\{z\})=\rk(X)\}$
+for closure, and $X-a+b$ for $(X\dif\{a\})\cup\{b\}$.
+A flat is a closed set, a hyperplane a flat of rank $n-1$.
+An element is a \emph{coloop of $X$} if its deletion lowers $\rk(X)$.
+For clarity, the elementary rank facts used below follow from
+submodularity. A single addition raises rank by zero or one, and a
+zero increment persists on supersets. Thus closure is monotone and
+preserves rank. Nested sets of equal rank have equal closures.
+Intersections of flats are flat, and strict inclusion between flats
+raises rank.
+
+\subsection{Path switches}
+
+A \emph{proper grid} has the prescribed rows and $n$ distinct labels in
+each column. We use the same letter for a column and its label set, while
+retaining the row indices of all occurrences when switching.
+
+\begin{lemma}\label[lemma]{lem:path}
+Proper grids exist. In a proper grid any two columns $A,B$ determine a
+bijection from $A\dif B$ to $B\dif A$. One can exchange any subset of
+the paired endpoints simultaneously by permuting the two entries in
+selected rows, preserving properness.
+\end{lemma}
+
+\begin{proof}
+Make a bipartite graph on rows and labels, with an edge $ie$ for
+each occurrence. A matching covering every row gives one column.
+More generally, if all rows have degree $q$ and all labels have degree
+at most $q$, add $|E|-n$ dummy rows and join them to labels with unused
+degree, allowing parallel edges. The label deficit is $(|E|-n)q$, so
+the resulting graph is $q$-regular.
+
+At any positive regular degree, each set of rows has at least as many
+neighbours by counting edges. This condition suffices for a matching
+covering all rows in any bipartite graph. Indeed from an uncovered row
+of a maximum matching, follow unmatched edges to labels and matched edges
+back. An uncovered reached label gives an augmenting path. Otherwise
+all neighbours of the reached rows are matched to reached rows other
+than the start, contradicting the condition. Removing a perfect matching
+from the regular graph and iterating decomposes its edges into $q$
+matchings. Take $q=n$ initially and drop the dummy edges.
+
+Colour edges by their columns. In the two-colour subgraph for $A,B$,
+each row has degree two and every label has at most one edge of each
+colour. Nontrivial components are alternating cycles or alternating
+paths with label endpoints. The paths have even length, so their endpoints
+belong to opposite set differences. Interchanging colours on any such
+paths preserves the two colours at each row and each internal label,
+and exchanges only the endpoints in the column sets.
+\end{proof}
+
+For instance, two rows with entries $(a,z)$ and $(z,b)$ in $A,B$ give
+the path
+\[
+ a \xrightarrow{\ A\ } i \xrightarrow{\ B\ } z
+   \xrightarrow{\ A\ } j \xrightarrow{\ B\ } b
+ \qquad
+ \begin{array}{c|cc}
+   &A&B\\\hline
+   i&a&z\\ j&z&b
+ \end{array}
+ \quad\longrightarrow\quad
+ \begin{array}{c|cc}
+   &A&B\\\hline
+   i&z&a\\ j&b&z
+ \end{array}
+\]
+when $a$ and $b$ are exclusive to their respective columns. The
+label $z$ remains in both columns. Its two occurrences change columns.
+
+\subsection{Local minimality}
+
+Call a column \emph{good} if it is a basis and \emph{bad} otherwise.
+Its deficiency $\delta(A)=n-\rk(A)$ is at most two, since every
+$n-2$ labels are independent. The \emph{cost} of a proper grid is
+\[
+ \Phi=2\sum_A\delta(A)+|\{A:\delta(A)=2\}|.
+\]
+A move switches one path as in \cref{lem:path}.
+Fix a proper grid $G$ from which no sequence of at most ten moves
+reaches a grid of strictly smaller cost. A global minimizer will do
+for the first theorem. For the second theorem we will choose $G$ with
+additional properties. We define a transfer below. Depth counts
+transfers along a branch starting at $G$.
+
+\begin{lemma}[Transfers]\label[lemma]{lem:transfer}
+In $G$ each bad column $A$ has deficiency one, has a unique circuit
+and has at most one coloop. Put $H_A=\cl(A)$. For another column $B$
+call a paired path with endpoints $(a,b)\in(A\dif B)\times(B\dif A)$
+\emph{active} if $a$ is on that circuit and $b\notin H_A$.
+There are at least $|B\dif H_A|-1$ active paths. On switching one,
+$A-a+b$ is good and the following rules apply.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item If $B$ was bad then $b$ must be its coloop.
+ \item If $B$ was good then $B-b+a$ is bad with closure $\cl(B-b)$.
+ This move, called a \emph{transfer}, preserves cost.
+\end{enumerate}
+These rules also hold after any sequence of at most nine transfers
+starting at $G$.
+\end{lemma}
+
+\begin{proof}
+If $\delta(A)=2$, every deletion from $A$ preserves rank. Each row has
+at least two labels outside $\cl(A)$, so some other column $B$ contains
+at least two such labels. If $B$ is bad, a circuit in $B$ omits at most
+one label of $B$, so choose an outside label on the circuit. Otherwise
+choose any outside label. Its switch raises $\rk(A)$ by one, reducing
+the contribution of $A$ from five to two. The contribution of $B$ cannot
+increase when $B$ is bad, and increases by at most two when $B$ is good.
+This contradicts local minimality.
+
+Any set of nullity one contains exactly one circuit. Indeed two distinct
+circuits meet in an independent set, so their union has nullity at least
+two by submodularity, and nullity is monotone. In a set of nullity one,
+deleting a circuit element preserves rank, and deleting any other
+element leaves dependence and lowers rank. A bad column now has at
+most one coloop by girth.
+
+Every label in $B\dif H_A$ is a path endpoint. At most one is paired
+with a coloop of $A$. An active switch repairs $A$, so a bad partner
+cannot give up a circuit element, as that would strictly lower cost.
+A good partner retains rank at least $n-1$ and cannot stay good. Its
+new closure equals $\cl(B-b)$ by equality of ranks, and the two columns
+have exchanged deficiencies. In particular a transfer creates no
+deficiency-two column. Inductively the same reasoning works at any
+depth at most nine, since a further improving switch would be within
+ten moves of $G$.
+\end{proof}
+
+\subsection{Finding a hyperplane with many outside occurrences}
+
+Let $\mathcal H$ consist of the hyperplanes of all bad columns at
+depths zero, one and two. The branches realizing different members
+of $\mathcal H$ may differ.
+
+\begin{lemma}\label[lemma]{lem:pencil}
+If $G$ has a bad column, the intersection of $\mathcal H$ has rank
+at most $n-3$.
+\end{lemma}
+
+\begin{proof}
+Suppose there is a flat $F$ of rank $n-2$ in every member of
+$\mathcal H$. Such a flat exists if the intersection has rank at
+least $n-2$, by closing an independent $(n-2)$-subset.
+Call the labels outside $F$ external. Their classes are specified by
+the hyperplanes $\cl(F+z)$ they generate with $F$, where $F+z$ denotes
+$F\cup\{z\}$. Two distinct hyperplanes through $F$ intersect exactly in
+$F$. Thus each good column uses at least two external classes, and each
+bad column at the stated depths uses exactly one.
+
+We first make a claim at depth zero or one. For a bad column $A$ with
+$H=H_A$, any column $B$ containing at least two labels outside $H$
+is good and has exactly two external labels, of different classes,
+both outside $H$.
+
+If $B$ were bad, its external labels would all be outside $H$.
+At least one is on its circuit since at most one is a coloop. A circuit
+with only one external element would span that element from within
+the flat $F$, which is impossible. Hence at least two circuit elements
+are outside $H$. At least one is active, contradicting
+\cref{lem:transfer}(i).
+
+Therefore $B$ is good. For each active $b$ the hyperplane
+$K=\cl(B-b)$ after transfer contains $F$, since we have used at most
+two transfers. The remaining external labels lie in the class of $K$,
+and $b\notin K$. Thus every active label is alone in its class in $B$.
+There is at least one active label. Since another label is outside $H$,
+we have $K\ne H$, so every external label of $B$ is outside $H$.
+If the remaining class had two or more representatives then one would
+be active, contradicting the singleton property. This proves the claim.
+
+Now take a bad $A$ in $G$. Every row has a label outside $H_A$ and all
+these occurrences lie in the other $n-1$ columns. Choose $B$ as in the
+claim and transfer from $A$ to $B$, exchanging $a,b$. Then
+$a\in H_A\cap K=F$. The new good column $A-a+b$ contains $b$ and all
+the former external labels of $A$, all outside $K$. Applying the claim
+at depth one to the new bad column and this good column shows that
+$A$ originally had exactly one external label.
+
+At depth zero the rows together use at least $2n$ external occurrences.
+Since $A$ had one and $B$ had two, some other column has at least three.
+It was unchanged by the transfer. By the claim it has at most one label
+outside $H_A$ before the transfer and at most one outside $K$ afterwards.
+This leaves at most two labels outside their intersection $F$, a
+contradiction.
+\end{proof}
+
+\begin{corollary}\label[corollary]{cor:far}
+If $G$ has a bad column, one can select at most three members of
+$\mathcal H$ whose intersection contains at most $n-3$ labels.
+Writing $L$ for the largest total multiplicity of at most $n-3$ labels,
+some selected hyperplane misses at least $(n^2-L)/3$ occurrences.
+In a witnessing grid it is the closure of a bad column $A$, and some
+other column $B$ satisfies
+\[
+ |B\dif H_A|\ \ge\ \frac{n^2-L}{3(n-1)}.
+\]
+\end{corollary}
+
+\begin{proof}
+Start with one hyperplane. While the intersection has rank above
+$n-3$, \cref{lem:pencil} supplies a hyperplane missing a label of
+the intersection. Each step strictly lowers rank, so two more suffice.
+The girth bound turns rank at most $n-3$ into size at most $n-3$.
+The occurrence multiset is fixed across all grids. At least $n^2-L$
+occurrences miss one or more selected hyperplanes. Average first over
+those hyperplanes, then over the $n-1$ other columns of a grid
+witnessing the selected member.
+\end{proof}
+
+\section{The three-column inequality}\label{sec:three}
+
+Two consequences of the girth hypothesis will control how often a
+particular label can prevent a switch.
+
+\begin{lemma}\label[lemma]{lem:two}
+If $U$ is a basis and $z\notin U$, then $z\in\cl(U-u)$ for at most two
+choices of $u\in U$.
+\end{lemma}
+
+\begin{proof}
+The unique circuit of $U\cup\{z\}$ uses $z$ and at least $n-2$ elements
+of $U$. The tested membership holds precisely when $u$ lies outside
+this circuit.
+\end{proof}
+
+Take a bad column $A$, a good column $B$ and any nonempty set $I$ of
+active paths between them, at depth at most four. For $i\in I$, name
+the path $P_i$ and its endpoints $(a_i,b_i)$. Write
+\[
+ A_i=A-a_i+b_i,\qquad B_i=B-b_i+a_i,\qquad H_i=\cl(B-b_i).
+\]
+Each transfer starts in the same grid. For $x\in I$ and $i\ne x$ put
+$K_{ix}=\cl(A_i-a_x)$, a hyperplane because $A_i$ is a basis.
+
+\begin{lemma}\label[lemma]{lem:intersection}
+Fix $x\in I$ and two distinct labels outside $A$. At most two indices
+$i\in I\dif\{x\}$ have both labels in $K_{ix}$.
+\end{lemma}
+
+\begin{proof}
+The set $A-a_x+b_i$ is a basis, since $a_x$ lies on the circuit
+of $A$ and $b_i\notin H_A$. Consequently $K_{ix}$ misses $a_i$,
+whereas every $K_{jx}$ with $j\ne i,x$ contains it. Any two distinct
+such hyperplanes intersect in rank at most $n-2$. A third, $K_{\ell x}$,
+excludes $a_\ell$ from that intersection, reducing its rank to at
+most $n-3$. Yet the three share all $n-4$ labels of $A$ other than
+$a_x,a_i,a_j,a_\ell$. Two further common labels outside $A$ would
+give at least $n-2$ labels, contradicting girth.
+\end{proof}
+
+Take a third column $C$ and set
+\[
+ t=|I|,\qquad d=|C\dif B|,\qquad
+ X=\{x\in I:\{a_x,b_x\}\cap C=\varnothing\},\qquad k=|X|.
+\]
+Thus $k$ counts the paths whose endpoints $C$ misses together.
+
+\begin{lemma}[Three-column count]\label[lemma]{lem:count}
+If $(t-2)d-t>t$ and $k\ge3$, then
+\begin{equation}\label{eq:count}
+ (k-3)\big((t-2)d-t\big)\ \le\ (n+3k)(d+1)+(n+2k)t .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $x\in X$ let $R_x$ be the path between $A$ and $C$ starting
+at $a_x$ in the initial grid, with other endpoint $y_x\in C\dif A$.
+In particular $y_x\ne b_x$. The $y_x$ are distinct and the paths
+$R_x$ are row-disjoint.
+
+\smallskip\noindent
+\emph{Two transfers.} Switch $P_i$. In the resulting grid let $J_i$
+index the active paths $Q_{ij}$ from $B_i$ to $C$. Denote their
+endpoints by $z_{ij}$ in $B_i$ and $c_{ij}$ in $C$. Put
+$S=\sum_{i\in I}|J_i|$. Then
+\begin{equation}\label{eq:S}
+ S\ \ge\ (t-2)d-t,\qquad |J_i|\le d+1.
+\end{equation}
+Indeed every label of $C\dif B$ lies outside at least $t-2$ of the
+$H_i$ by \cref{lem:two}. At most one outside endpoint per $i$ fails
+activity. Also $B_i$ loses just one label of $B$, so
+$|C\dif B_i|\le d+1$. Since $S>t$, $C$ is good. Otherwise the single
+possible coloop of $C$ would allow at most one active path per $i$.
+
+The next display records the column \emph{sets} after each path
+switch. Bold indicates the bad column. Write $C_{ij}$ for the rightmost entry in the last line.
+\[
+\renewcommand{\arraystretch}{1.3}
+\begin{array}{c|ccc}
+ \text{switches so far}&\text{first}&\text{second}&\text{third}\\ \hline
+ \varnothing&\bad A&B&C\\
+ P_i&A_i&\bad{B_i}&C\\
+ P_i,\ Q_{ij}&A_i&B_i-z_{ij}+c_{ij}&\bad{C-c_{ij}+z_{ij}}
+\end{array}
+\]
+The bad hyperplanes after the two switches are respectively $H_i$
+and $\cl(C-c_{ij})$.
+
+\smallskip\noindent
+\emph{Discarding incompatible choices.}
+Consider the $kS$ triples $(i,j,x)$ with $i\in I$, $j\in J_i$, $x\in X$.
+Discard triples by the following tests, in order. The last line of
+the table bounds those that remain.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llr@{}}
+\toprule
+ & Test & Upper bound\\
+\midrule
+1 & $P_i$ and $R_x$ meet in a row & $n(d+1)$\\
+2 & $Q_{ij}$ and $R_x$ meet in a row & $nt$\\
+3 & $y_x=b_i$ & $S$\\
+4 & $a_x\in H_i$ & $k(d+1)$\\
+5 & $b_x$ is a coloop of $B_i$ & $S$\\
+6 & $a_x\in\cl(C-c_{ij})$ & $2kt$\\
+7 & $y_x$ is a coloop of $C_{ij}$ & $S$\\
+\midrule
+ & Surviving triples & $2k(d+1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The families $(P_i)$ and $(R_x)$ each use at most $n$ rows, without
+repetition within a family. Every meeting in test 1 costs at most
+$d+1$ choices of $j$. In particular $i=x$ is discarded, via the row
+of $a_x$ in $A$. For test 2 the $Q_{ij}$ are row-disjoint for fixed
+$i$, giving at most $n$ meetings for each $i$. In tests 3, 5 and 7
+there is at most one $x$ per $(i,j)$, by distinctness of the endpoints
+and the coloop bound. For test 4, \cref{lem:two} permits at most two
+$i$ for each $a_x\notin B$. One is $x$, since $a_x\in H_x$ by transfer,
+and is already discarded. Test 6 uses the same lemma with $a_x\notin C$
+and distinct $c_{ij}$ for fixed $i$.
+
+\smallskip\noindent
+\emph{The surviving paths.}
+Each surviving triple forces both $b_x$ and $y_x$ into $K_{ix}$. The
+two tests below take place in different grids. Each uses only one
+additional switch.
+
+First, just after $P_i$, the two-colour subgraph on the first two
+columns is unchanged as an uncoloured graph. The component $P_x$
+still has its original colours since $i\ne x$. Its reversed pair
+$(b_x,a_x)$ is active from $B_i$ to $A_i$ by tests 4 and 5.
+Hence $A_i-a_x+b_x$ is dependent by \cref{lem:transfer}(ii), so
+$b_x\in K_{ix}$.
+
+Second, after $P_i$ and $Q_{ij}$, every row of $R_x$ retains its
+original entries in the first and third columns by tests 1 and 2.
+All internal labels on $R_x$ already have both their edges in this
+two-colour subgraph. At one end $a_x$ was absent from $C$ and is absent
+from $B_i$ since $a_x\notin B$ and $i\ne x$. Thus it could not have
+entered $C_{ij}$. At the other end $y_x$ is outside $A$ and differs
+from $b_i$ by test 3, so it is outside $A_i$. The original $R_x$ is
+therefore still an entire path component. Its pair $(y_x,a_x)$ is
+active from $C_{ij}$ to $A_i$ by tests 6 and 7. This forces
+$A_i-a_x+y_x$ to be dependent, so $y_x\in K_{ix}$.
+
+The two distinct outside labels $b_x,y_x$ were fixed by $x$ before
+either switch. By \cref{lem:intersection}, at most two $i$ can work for
+each $x$, each costing at most $d+1$ choices of $j$. This proves the
+last line of the table. Summing and subtracting $3S$ gives
+\[
+ (k-3)S\le (n+3k)(d+1)+(n+2k)t .
+\]
+As $k\ge3$, substitution from \eqref{eq:S} proves \eqref{eq:count}.
+\end{proof}
+
+\paragraph{Why test 3 matters.}
+Here is a small illustration of the path issue alone, with no
+matroid or activity requirements. Read the three columns as $A,B,C$.
+The first switch uses row three, the second rows two and three.
+\[
+\begin{pmatrix}0&1&4\\1&3&2\\2&4&5\end{pmatrix}
+ \xrightarrow{\ P_i\ }
+\begin{pmatrix}0&1&4\\1&3&2\\4&2&5\end{pmatrix}
+ \xrightarrow{\ Q_{ij}\ }
+\begin{pmatrix}0&1&4\\1&2&3\\4&5&2\end{pmatrix}.
+\]
+Initially the path in $A,B$ from $0$ ends at $3$, and $C$ misses
+both. The path in $A,C$ from $0$ ends at $4$ via row one.
+That row never changes, but $4=b_i$ enters the first column in row
+three. The final path from $0$ now continues through $4$ to $2$.
+The original path has ceased to be a component.
+
+We may have to change which of the two columns is good before
+applying this estimate.
+
+\begin{lemma}[Reversal]\label[lemma]{lem:reverse}
+Suppose the starting depth is at most three. There is a transfer
+after which $B_i$ is bad, $A_i$ is good, and at least $t-3$ of the
+original paths are active in the reverse direction. At least $k-3$
+of these have both endpoints absent from $C$. Moreover
+$|C\dif A_i|\ge t-d-1$.
+\end{lemma}
+
+\begin{proof}
+As in test 4, for each $x\in I$ at most one $i\ne x$ has $a_x\in H_i$.
+Averaging these ordered exceptions, choose $i$ with at most one
+exceptional $x\ne i$. Switch $P_i$. All original paths except $P_i$
+remain unchanged, with endpoint roles reversed. Among them at most
+the exceptional index and the possible coloop of $B_i$ obstruct
+activity. We have lost at most three indices overall, and $C$ has
+not changed. Finally $|A\dif C|\ge |A\dif B|-d\ge t-d$ and
+$|C\dif A_i|=|A_i\dif C|\ge|A\dif C|-1$.
+\end{proof}
+
+\section{Proof under the multiplicity cap}\label{sec:cap}
+
+\begin{proof}[Proof of \cref{thm:cap}]
+The empty grid works for $n=0$. For a positive rank, the presence
+of any label requires $1\le n/2-120$, so $n\ge242$. Suppose $G$ has
+a bad column. In \cref{cor:far} we have $L\le(n-3)(n/2-120)$, and
+hence at depth at most two we can choose $A,B$ with
+\[
+ |B\dif H_A|\ \ge\ \frac{n^2-(n-3)(n/2-120)}{3(n-1)}
+   \ =\ \frac n6+4+\frac{110n-348}{3(n-1)}
+   \ >\ \frac n6+4 .
+\]
+In particular $B$ is good by \cref{lem:transfer}, and taking all
+active paths gives $t>n/6+3$. For each of these paths, its two
+endpoint labels occur in at most $2(n/2-120)=n-240$ columns combined.
+Thus some column $C$ misses both endpoints of at least
+$k\ge240t/n>40$ paths. It differs from $A$ and $B$.
+
+If $d=|C\dif B|\ge n/12$ keep this configuration. Otherwise apply
+\cref{lem:reverse}, so the distance from $C$ to the new good column
+is at least $t-d-1>n/12$. Using the surviving active paths in the
+new orientation if needed, denote the parameters $(t,d,k)$ by $(u,v,w)$.
+In either case
+\[
+ u\ge n/6\ge40,\qquad v\ge n/12\ge20,\qquad w>37.
+\]
+Consequently $(u-2)v-u\ge0.9uv>u$. Divide \eqref{eq:count} by $uv$
+to obtain
+\begin{align*}
+ 0.9(w-3)
+ &\le n\left(\frac{1+1/v}{u}+\frac1v\right)
+     +w\left(\frac{3(1+1/v)}{u}+\frac2v\right)\\
+ &\le 18.3+0.18w,
+\end{align*}
+where $3(1+1/20)/40+2/20=143/800<0.18$.
+This gives $0.72w\le21$, contradicting $w>37$.
+\end{proof}
+
+\section{A concentration condition}\label{sec:spread}
+
+Assume $D\ge10^4n^{4/5}$ throughout this section. Define
+\[
+ h=\lfloor D/1000\rfloor,\qquad
+ p=\frac{h}{4n},\qquad
+ r=\frac{hp^2}{2}=\frac{h^3}{32n^2}.
+\]
+We have $n\ge10^{20}$, $9n^{4/5}\le h\le n/1000$ and $D\ge1000h$.
+A label is \emph{light} if $m_e\le n-h$ and \emph{heavy} otherwise.
+The construction has three stages. We reserve columns in which pairs
+of light labels are absent together, improve the grid while controlling
+losses, and find active paths with two light endpoints.
+
+\subsection{Reserving omissions}
+
+\begin{lemma}\label[lemma]{lem:reserve}
+There is a proper grid in which any two distinct light labels are
+simultaneously absent from at least $r$ of the first $h$ columns.
+\end{lemma}
+
+\begin{proof}
+For each of those columns choose a random forbidden set by including
+every light label with probability $p$, independently over labels and
+columns. We require that each set contain at most $h$ labels of each
+row and that each distinct pair of light labels belong jointly to at
+least $r$ sets.
+
+The probability of violating the first condition is at most
+\[
+ nh\binom nh p^h\le n^2(3/4)^h.
+\]
+Indeed the term of degree $h$ in $(1+h/n)^n\le e^h$ gives
+$\binom nh\le(en/h)^h$. For a fixed pair let $Z$ count the sets
+containing it. Then $\mathbb E[2^{-Z}]=(1-p^2/2)^h\le e^{-r}$, so
+\[
+ \Pr[Z<r]\le 2^r e^{-r}\le e^{-hp^2/8}
+\]
+using $\log 2<3/4$. There are at most $n^4$ pairs.
+To see the two failure bounds sum to less than one, put $x=n^{1/5}\ge10^4$.
+Then $\log n\le 5x$ and $hp^2/8=h^3/(128n^2)\ge5x^2$. Thus the two
+logarithms are bounded by $10x-9x^4/4$ and $20x-5x^2$, respectively,
+both less than $-1$. Fix suitable forbidden sets.
+
+Construct the first $h$ columns by removing matchings successively
+from the row--label graph. After $s<h$ matchings require all row
+degrees to be $q=n-s$ and all label degrees at most $q$. Temporarily
+exclude the next forbidden set. Each row retains at least $q-h>n-2h$
+neighbours. If any set of rows had fewer neighbours than rows,
+it would have more than $n-2h$ rows and its allowed neighbours would
+lie in some $n$-set $U$ of labels. Each row in this set would have
+at most $s+h$ original occurrences outside $U$. The other rows
+contribute at most $2hn$ more, so $nD\le4hn$, impossible.
+The matching argument of \cref{lem:path} now covers all rows.
+
+This matching can also cover every label of current degree $q$.
+These labels are allowed since $q>n-h$. Start at an uncovered
+degree-$q$ label and follow unmatched edges to rows and matched
+edges back to labels. If all reached labels had degree $q$, all
+their neighbours would be reached, since the matching edge of each
+reached label other than the start came from a reached row. There
+are more reached labels than reached rows. Counting edges contradicts
+the upper bound $q$ on row degrees. Thus a smaller-degree label
+is reached. Flip along a shortest alternating path to such a label.
+All rows remain covered and the number of covered degree-$q$ labels
+increases. Repeat until all are covered.
+
+Restore the forbidden edges and remove the chosen matching. The degree
+conditions now hold with $q-1$. After $h$ stages apply the regular
+completion from \cref{lem:path} at degree $n-h$. Every joint prohibition
+has supplied a joint omission in a reserved column.
+\end{proof}
+
+\subsection{Controlling the cost of improvement}
+
+Call a column \emph{typical} if it omits at most $5h$ heavy labels.
+
+\begin{lemma}\label[lemma]{lem:robust}
+We can choose a grid $G$ satisfying the local minimality condition
+of \cref{sec:setup} such that in \emph{every} grid within ten moves
+of $G$ the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item At most $2h$ columns are atypical.
+ \item For every collection of $t$ disjoint pairs of light labels,
+ the sum over the pairs of the numbers of columns missing both labels
+ is at least $rt-120n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Leave the first $h$ columns from \cref{lem:reserve} fixed.
+If two other columns differ in heavy count by at least two,
+the endpoint bijection of \cref{lem:path} must pair some heavy label
+of the richer column with a light label of the poorer. Switching
+this path decreases the sum of squares of the heavy counts.
+Repeat until these counts differ by at most one among the $n-h$
+unreserved columns. There are at most $n^2/(n-h)\le2n$ heavy labels
+and each is absent from at most $h$ columns. The maximum number of
+heavy omissions among unreserved columns is now at most
+$2nh/(n-h)+1\le4h$.
+
+From this balanced grid, whenever a sequence of at most ten moves
+has a cheaper endpoint, perform the whole sequence, allowing the
+intermediate cost to rise. The integer cost starts at most $5n$,
+so there are at most $50n$ moves in all. At termination the required
+local minimality holds.
+
+A single move deletes just two column--label memberships and inserts
+two others, even if it changes many row entries. Counting up to ten
+further moves, there are at most $100n+20\le120n$ deletions and as
+many insertions after balancing. Each newly atypical unreserved column
+has suffered more than $h$ deletions. There are at most $120n/h\le h$
+of these, since $h^2\ge120n$. Allowing also the $h$ reserved columns
+proves (i).
+
+Every disjoint family in (ii) had at least $rt$ joint omissions after
+balancing. Each insertion can destroy at most one such omission for
+this family, and deletions destroy none. The bound holds even for a
+family chosen after all moves.
+\end{proof}
+
+\subsection{Finding active paths with light endpoints}
+
+\begin{lemma}\label[lemma]{lem:light}
+If the grid $G$ of \cref{lem:robust} has a bad column, at depth at most
+three there are a bad column $A$ and a good column $B$ with at least
+$100h$ active paths whose two endpoints are light.
+\end{lemma}
+
+\begin{proof}
+By \cref{cor:far}, one of at most three bad hyperplanes misses at
+least $Dn/3$ occurrences. Indeed their intersection lies in an
+$n$-set, so at least $Dn$ occurrences miss the intersection.
+At depth at most two choose a bad column $P$ spanning the selected
+hyperplane. At most $2hn$ outside occurrences lie in atypical columns.
+Some typical column $Q$ therefore has at least $D/3-2h$ labels
+outside $H_P$. There are
+$s\ge D/3-2h-1\ge300h$ active paths, so $Q$ is good.
+
+Consider each of the $s$ transfers separately, starting in this
+same grid. Among the typical columns other than $P,Q$ there are
+at least $n(D-2h-1)$ occurrences outside $Q$, by \eqref{eq:D}.
+These columns are unchanged by each transfer. Each such occurrence
+lies outside at least $s-2$ of the new bad hyperplanes, since the
+hyperplanes are obtained by deleting distinct labels from $Q$
+and taking closures, as in \cref{lem:two}. Averaging over the $s$
+choices and at most $n$ unchanged columns gives one transfer
+producing a bad column $A$ in the position of $Q$ and an unchanged
+typical column $B$ with
+\[
+ |B\dif H_A|\ \ge\ (1-2/s)(D-2h-1)\ \ge\ 500h .
+\]
+Again $B$ is good. Column $A$ now misses at most $5h+1$ heavy labels
+and $B$ at most $5h$. Each heavy endpoint accounts for one such
+omission in the opposite column. Excluding these and at most one
+inactive path among the outside labels leaves at least
+$500h-(10h+1)-1\ge100h$ active paths with two light endpoints.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:spread}]
+Suppose $G$ is not full. Take the grid supplied by \cref{lem:light}
+and $t\ge100h$ active paths with light endpoints between $A,B$.
+The endpoints form disjoint pairs. By \cref{lem:robust}(ii), some
+third column $C$ misses both endpoints of $k$ such pairs with
+\[
+ k\ \ge\ \frac{rt}{n}-120
+       \ \ge\ \frac{3h^4}{n^3}-120
+       \ \ge\ 1000\,\frac nh .
+\]
+The last inequality follows from $h^5/n^4\ge9^5$ and $n/h\ge1$.
+Neither $A$ nor $B$ misses any of these pairs.
+
+If $d=|C\dif B|<h$, apply \cref{lem:reverse}. The new distance
+to the good column is at least $t-d-1\ge h$. Otherwise retain the
+original orientation. Thus we have parameters $(u,v,w)$ in the
+roles of $(t,d,k)$ with
+\[
+ u,v\ge h,\qquad w\ge1000\,n/h-3.
+\]
+The depth is at most four. The two transfers and the final test
+in \cref{lem:count} reach depth at most seven along each branch,
+within our local budget. Now $(u-2)v-u\ge uv/2>u$ and $w>3$.
+As $w\le n$, \eqref{eq:count} gives
+\[
+ \frac{w-3}{2}\le \frac{4n(1+1/v)}{u}+\frac{3n}{v}
+      \le 11\,\frac nh .
+\]
+But $(w-3)/2\ge500\,n/h-3>11\,n/h$. This contradiction proves
+the result.
+\end{proof}
+
+\section{Examples outside the paving cases}\label{sec:example}
+
+We give examples for every $n\ge242$ and each integer
+$1\le s\le n/2-120$. They have girth exactly $n-1$ and maximum
+multiplicity $s$. The purpose is to separate hypotheses. A separation
+alone does not establish priority.
+
+Take a set $L$ of $n-3$ labels, and six further disjoint classes
+$E_{ab}$, one for each edge $ab$ of the complete graph on
+$\{1,2,3,4\}$. The rows below specify their sizes.
+Let $\rho(X)$ be the graphic rank of the edge types represented by
+$X$, that is, four minus the number of connected components including
+isolated vertices. Labels in $L$ contribute nothing to $\rho$.
+Declare $X$ independent in $M$ if
+\begin{equation}\label{eq:lift}
+ |X|-\rho(X)\le n-3 .
+\end{equation}
+This rule is hereditary since adding a label raises $\rho$ by at
+most one. If independent $X,Y$ satisfy $|X|<|Y|$, then either
+\eqref{eq:lift} has slack at $X$ and any label of $Y\dif X$ works,
+or $\rho(Y)>\rho(X)$. In the latter case an edge represented in $Y$
+joins two components for $X$, so adding its label works. Thus we
+have a matroid of rank at most $n$.
+
+In row one use $L$ and three labels of types $12,23,34$. Each
+remaining row has $n$ labels, including every edge type at least once.
+Use fresh labels at every position except that the label of type
+$12$ in row one also appears once in each of rows $2,\ldots,s$.
+Take exactly the labels so used. Each row has rank three under $\rho$,
+so each is an $M$-basis and $M$ has rank $n$. Each edge class has
+at least two labels. All sets of size $n-2$ contain some edge type
+and satisfy \eqref{eq:lift}. For two labels $a,b$ of one edge type,
+$L\cup\{a,b\}$ is a circuit of size $n-1$. In particular $M$ is simple
+and is not paving.
+
+The two sets
+\[
+ F=L\cup E_{12},\qquad
+ H=L\cup E_{12}\cup E_{13}\cup E_{23}
+\]
+are flats of ranks $n-2,n-1$, respectively. Indeed one can take all
+of $L$ and a forest spanning the indicated types, and any outside
+label increases the rank. Both flats are unions of circuits of the
+form $L\cup\{a,b\}$ above, so they are cyclic. Also $M$ is connected,
+since these circuits over all six types contain every label and share
+$L$. The strict nesting $\varnothing\subsetneq F\subsetneq H\subsetneq E$
+excludes split matroids by the characterization of connected split
+matroids in~\cite[Theorem 11]{Split}. This obstruction persists on
+replacing repeated labels by parallel copies, since taking all copies
+in each flat preserves its rank, flatness and cyclicity, and each new
+copy forms a two-element circuit with the original. Moreover $E\dif H$
+is a circuit of the dual of size $|E|-|H|<|E|-n$, since $|H|>n$.
+Thus the dual is not paving either.
+
+Even the base-orderability condition fails. Take two bases consisting
+of $L$ together with one label of each type in the respective paths
+$\{12,23,34\}$ and $\{13,14,24\}$. In a bijection permitting single
+symmetric exchanges, the common labels must be fixed. Both $12$ and
+$34$ can be exchanged symmetrically only with $14$. For $12$, the
+choice $24$ disconnects the first tree and $13$ disconnects the second.
+For $34$, the choice $13$ disconnects the first tree and $24$ disconnects
+the second. The necessity of $14$ twice rules out such a bijection.
+This separates the strongly base-orderable special case of~\cite{Wild}.
+
+\section*{Scope and provenance}
+The two sufficient conditions leave open the case of unrestricted
+overlap at girth $n-1$. Neither constant is claimed optimal.
+The Cosecant AI research system developed the switching and
+concentration arguments. OpenAI Codex assisted with the proof audit,
+literature comparison, example family and manuscript. This private
+working paper awaits independent human mathematical review and final
+contributor approval.
+
+\paragraph{Formal verification of selected steps.}
+The Lean 4 project \texttt{RotaHighGirth} checks row preservation and
+the effect of two switches on untouched rows, the double count of
+absent pairs, the sum of the losses in the three-column count, and
+the final numerical contradiction in Section~\ref{sec:cap}. These
+checks take the structural estimates as hypotheses. The matroid
+arguments, the survival of whole paths, and the concentration
+argument remain on paper. Neither theorem has been fully formalized.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Split}
+K.~B\'erczi, T.~Kir\'aly, T.~Schwarcz, Y.~Yamaguchi and Y.~Yokoi,
+\emph{Hypergraph characterization of split matroids},
+J. Combin. Theory Ser. A \textbf{194} (2023), 105697.
+\href{https://arxiv.org/pdf/2202.04371}{arXiv:2202.04371}.
+
+\bibitem{FM}
+B.~Friedman and S.~McGuinness,
+\emph{Girth conditions and Rota's basis conjecture},
+Graphs Combin. \textbf{39} (2023), article 51.
+\arxiv{1908.01216}.
+
+\bibitem{GH}
+J.~Geelen and P.~J.~Humphries,
+\emph{Rota's basis conjecture for paving matroids},
+SIAM J. Discrete Math. \textbf{20} (2006), 1042--1045.
+\href{https://doi.org/10.1137/060655596}{doi:10.1137/060655596}.
+
+\bibitem{Lin}
+Y.-C.~Lin,
+\emph{Rainbow decompositions of disjoint bases in split matroids and
+repeated bases in paving matroids}, preprint (2026).
+\href{https://hexagonmath.org/pdf/2612.01857v1}{Hexagon 2612.01857v1}.
+
+\bibitem{MS}
+R.~Montgomery and L.~Sauermann,
+\emph{Asymptotically-tight packing and covering with transversal bases in
+Rota's basis conjecture}, preprint (2025).
+\arxiv{2508.05601}.
+
+\bibitem{Wild}
+M.~Wild, \emph{On Rota's problem about $n$ bases in a rank $n$ matroid},
+Adv. Math. \textbf{108} (1994), 336--345.
+\href{https://doi.org/10.1006/aima.1994.1073}{doi:10.1006/aima.1994.1073}.
+\end{thebibliography}
+\end{document}
