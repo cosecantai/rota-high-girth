@@ -1,49 +1,33 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{newpxtext}
-\usepackage{amsmath,amsthm}
-\usepackage{newpxmath}
-\usepackage[margin=1in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
-\usepackage{microtype,booktabs,array,enumitem,xcolor,fancyhdr}
-\definecolor{ink}{HTML}{15375A}
-\definecolor{teal}{HTML}{00605D}
-\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
-  pdfauthor={Cosecant AI},
-  pdftitle={Exact rainbow basis decompositions in high-girth matroids}]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Exact rainbow basis decompositions in high-girth matroids},pdfsubject={Private working paper in combinatorics}}
 \usepackage[capitalize,noabbrev]{cleveref}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\color{ink}\footnotesize\textsc{Cosecant AI}}
-\fancyhead[R]{\color{ink}\footnotesize Exact rainbow basis decompositions in high-girth matroids}
-\fancyfoot[L]{\color{ink}\footnotesize Private working paper \enspace\textbullet\enspace 22 December 2026}
-\fancyfoot[R]{\color{ink}\small\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
+
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-
+\numberwithin{equation}{section}
 
 \DeclareMathOperator{\cl}{cl}
 \DeclareMathOperator{\rk}{rk}
-\newcommand{\bad}[1]{\textcolor{ink}{\boldsymbol{#1}}}
+\newcommand{\bad}[1]{\boldsymbol{#1}}
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\dif}{\setminus}
 \setlist[enumerate]{leftmargin=1.9em,itemsep=2pt,topsep=4pt}
-\setlength{\parindent}{1.3em}
-\allowdisplaybreaks[1]
-\raggedbottom
-\clubpenalty=9000
-\widowpenalty=9000
+\emergencystretch=1.5em
+
+\title[Rainbow bases in high-girth matroids]{Exact rainbow basis decompositions\\ in high-girth matroids}
+\date{22 December 2026. Private working paper}
+\subjclass[2020]{05B35, 05C70}
+\keywords{Rota's basis conjecture, rainbow bases, girth, alternating paths}
 
 \begin{document}
-\thispagestyle{empty}
-\noindent{\color{teal}\sffamily\bfseries Cosecant AI}
-\hfill{\color{ink}\sffamily\small Private working paper \enspace\textbullet\enspace 22 December 2026}
-\par\vspace{3pt}\hrule height .5pt\vspace{19pt}
-{\noindent\color{ink}\LARGE\bfseries Exact rainbow basis decompositions\\[2pt]
-in high-girth matroids\par}
-\vspace{13pt}
-\noindent\textbf{Abstract.}
+\begin{abstract}
 Given $n$ bases of a rank-$n$ matroid with no circuit of size below $n-1$,
 we prove that their occurrences can be partitioned into $n$ rainbow bases
 if each element occurs in at most $n/2-120$ input bases. We also prove a
@@ -55,11 +39,10 @@ second result, a deterministic colouring reserves columns that omit
 specified pairs of labels. A penalty for changed memberships protects
 these omissions during local improvement. Both theorems are formalized
 in Lean 4.
-\par\medskip
-\noindent{\small\textit{Mathematics Subject Classification (2020).}
-05B35, 05C70.\quad \textit{Keywords.} Rota's basis conjecture, girth.}
+\end{abstract}
+\maketitle
 
-\section{Two sufficient conditions}\label{sec:results}
+\section{Introduction}\label{sec:results}
 Write $B_1,\ldots,B_n$ for prescribed bases of a rank-$n$ matroid $M$.
 We call the elements of $E=\bigcup_i B_i$ \emph{labels}, and write
 $m_e=|\{i:e\in B_i\}|$. The occurrences $(i,e)$ are distinct even when
@@ -102,7 +85,7 @@ Indeed $D<n$, so the sufficient condition requires $n>10^{20}$.
 Its point is asymptotic. In a family of counterexamples, $n$ labels
 would have to account for a fraction $1-O(n^{-1/5})$ of the input.
 
-\paragraph{Context.}
+\paragraph*{Context.}
 Wild~\cite{Wild} proved the conjecture for strongly base-orderable
 matroids. Geelen and Humphries~\cite{GH} proved a stronger version for
 disjoint bases of paving matroids, where the girth is at least $n$.
@@ -128,7 +111,7 @@ For example, in a uniform matroid take one common label and otherwise
 disjoint rows. Then $D=n-2+1/n$, which meets the spread bound for
 sufficiently large $n$, while the common label violates the cap.
 
-\paragraph{Proof strategy.}
+\paragraph*{Proof strategy.}
 A proper grid forbids repeated labels within a column, but may have
 dependent columns. A switch along a two-colour path preserves properness
 as in the path operations for overlapping bases in~\cite{Lin}.
@@ -513,7 +496,7 @@ last line of the table. Summing and subtracting $3S$ gives
 As $k\ge3$, substitution from \eqref{eq:S} proves \eqref{eq:count}.
 \end{proof}
 
-\paragraph{Why test 3 matters.}
+\paragraph*{Why test 3 matters.}
 Here is a small illustration of the path issue alone, with no
 matroid or activity requirements. Read the three columns as $A,B,C$.
 The first switch uses row three, the second rows two and three.
@@ -882,6 +865,7 @@ For $34$, the choice $13$ disconnects the first tree and $24$ disconnects
 the second. The necessity of $14$ twice rules out such a bijection.
 This separates the strongly base-orderable special case of~\cite{Wild}.
 
+\clearpage
 \section*{Scope and provenance}
 The two sufficient conditions leave open the case of unrestricted
 overlap at girth $n-1$. Neither constant is claimed optimal.
@@ -892,7 +876,7 @@ example family and manuscript. This private
 working paper awaits independent human mathematical review and final
 contributor approval.
 
-\paragraph{Formal verification.}
+\paragraph*{Formal verification.}
 With Lean 4.36.0 and Mathlib v4.36.0 the project
 \texttt{RotaHighGirth} proves \cref{thm:cap,thm:spread}
 as \texttt{boundedGrid} and \texttt{spreadGrid}.

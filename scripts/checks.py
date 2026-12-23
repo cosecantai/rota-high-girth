@@ -1,6 +1,6 @@
 """Finite diagnostics for the path-survival step in Lemma 3.3.
 
-Run with python3 check_paths.py. Only the standard library is needed.
+Run with python3 scripts/checks.py from the repository root. Only the standard library is needed.
 Two paths are switched in order. The test asks whether an original third
 path is still an entire component. These checks do not test matroid rank,
 optimality, or the conclusions of either theorem.

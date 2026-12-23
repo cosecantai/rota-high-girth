@@ -10,7 +10,7 @@ Both main statements and the ten-switch corollary are verified in Lean. This rev
 |---|---|---|
 | Theorem 1.1 | All columns are bases at girth at least n − 1 and maximum input multiplicity at most n/2 − 120. | Lemmas 2.1–3.4 and §4 |
 | Theorem 1.2 | At the same girth, failure for n ≥ 3 forces more than n² − 10⁴ n^(9/5) occurrences within some n labels. | The shared local lemmas and §5 |
-| §6 | The family with multiplicity s covers the first guarantee at s = 1 and the second alone at s = n−1 for sufficiently large n. These examples are outside the Lean audit. | The rank rule in (4), two cyclic flats and two paths in K₄ |
+| §6 | The family with multiplicity s covers the first guarantee at s = 1 and the second alone at s = n−1 for sufficiently large n. These examples are outside the Lean audit. | The rank rule in (6.1), two cyclic flats and two paths in K₄ |
 
 The inputs are n bases in one rank-n matroid. Girth is measured on the labels before introducing separate row occurrences. The second threshold can only be met for n > 10²⁰ and does not bound the maximum multiplicity. Neither theorem decides all cases of girth n − 1.
 
@@ -28,7 +28,7 @@ The inputs are n bases in one rank-n matroid. Girth is measured on the labels be
 
 ## Reproducible finite diagnostic
 
-Run `python3 paper/check_paths.py` with the standard library and assertions enabled. It fixes A in increasing order, enumerates all ordered columns B and C from n + 4 labels with distinct entries within each row and column, and ranges over all applicable path pairs and omitted indices. It ignores activity and rank, so the rows here are arbitrary three-entry fragments.
+Run `python3 scripts/checks.py` with the standard library and assertions enabled. It fixes A in increasing order, enumerates all ordered columns B and C from n + 4 labels with distinct entries within each row and column, and ranges over all applicable path pairs and omitted indices. It ignores activity and rank, so the rows here are arbitrary three-entry fragments.
 
 | n | Proper fragments | Candidate triples | First row conflict | Second row conflict | Endpoint conflict | Surviving | Of these, multirow |
 |---|---:|---:|---:|---:|---:|---:|---:|

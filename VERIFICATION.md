@@ -1,6 +1,6 @@
 # Verification record · private manuscript revision
 
-[Paper](paper/rota_high_girth.pdf) · [Coverage by theorem](README.md#what-is-verified) · [Review](REVIEW.md) · [Literature comparison](NOVELTY.md)
+[Paper](paper/rota_high_girth.pdf) · [Coverage by theorem](README.md#status) · [Review](REVIEW.md) · [Literature comparison](NOVELTY.md)
 
 Lean 4.36.0 and Mathlib v4.36.0, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The local build succeeded. All 137 public theorems use only standard Lean axioms. Theorem 1.1 and both forms of Theorem 1.2 have no extra proof obligations. The revised manuscript describes the checked construction. The examples in Section 6 are separate from the audit.
 
@@ -194,7 +194,7 @@ RotaHighGirth.farCorollary.{u_1} {E : Type u_1} [DecidableEq E] {n : ℕ} {M : M
 
 ## Finite diagnostics
 
-Run `python3 paper/check_paths.py` with assertions enabled.
+Run `python3 scripts/checks.py` with assertions enabled.
 
 ```text
 3 {'grids': 10538, 'triples': 23904, 'first_rows': 14904, 'survived': 2304, 'second_rows': 4824, 'endpoint': 1872}
