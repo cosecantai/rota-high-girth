@@ -2,7 +2,7 @@
 
 **Cosecant AI · Private working paper · v0.1.0 · 22 December 2026**
 
-[Read the PDF](paper/rota_high_girth.pdf) · [LaTeX](paper/rota_high_girth.tex) · [Proof review](REVIEW.md) · [Lean](RotaHighGirth/Main.lean) · [Check results](VERIFICATION.md)
+[Read the PDF](paper/rota_high_girth.pdf) · [LaTeX](paper/rota_high_girth.tex) · [Proof review](REVIEW.md) · [Lean](RotaHighGirth.lean) · [Check results](VERIFICATION.md)
 
 The manuscript gives all n basis columns when the original rank-n matroid has girth at least n − 1 and each label belongs to at most n/2 − 120 rows. A second result gives a concentration condition on any counterexample at this girth.
 
@@ -10,37 +10,65 @@ The argument switches alternating paths between columns while retaining individu
 
 ## What is verified
 
-This is a private research draft of a special case of Rota’s basis conjecture. The Lean project verifies selected steps. The full result still requires review of the written argument.
+The `lean-end-to-end` worktree extends the private v0.1.0 snapshot.
+**Lean proves both main results end to end.** The verification paragraph in the unchanged v0.1.0 PDF and TeX describes that earlier release. This branch supersedes its coverage report.
 
-| Paper | Lean declarations in `RotaHighGirth` | Coverage |
-|---|---|---|
-| Section 2 | `switchPreservesRows`, `twoTransfers` | Row multiset preservation and the entries on rows untouched by two switches. |
-| Lemma 3.3 | `threeColumnCount` | The bound obtained by summing the seven loss estimates and the survivor estimate, taken as hypotheses. |
-| Section 4 | `absentPair`, `manyAbsent` | The multiplicity cap forces at least 240 joint omissions per pair and a column missing more than 40 active pairs. |
-| End of Section 4 | `impossibleCount`, `obstructionExcluded` | The numerical contradiction and its use given the structural reduction. |
+- [Theorem 1.1](RotaHighGirth/Pencil.lean) is `RotaHighGirth.boundedGrid`. For each used label the integer condition is twice the number of rows containing it, plus 240, at most n.
+- [Theorem 1.2](RotaHighGirth/Light.lean) is `RotaHighGirth.spreadGrid`. It uses the average number of occurrences outside every n-element subset of the row union, with threshold 10⁴ n^(4/5). The equivalent counterexample theorem `RotaHighGirth.concentration` gives the strict lower bound n² − 10⁴ n^(9/5) on the number of occurrences inside some n labels.
 
-The matroid arguments, preservation of full path components, geometric bounds on losses, the reversal lemma and the concentration argument remain in the written proof.
+Both grid statements use only Lean and Mathlib definitions. They take a matroid with rank n and n finite input bases. Girth applies to circuits on the original labels. The output is an array with injective rows and columns, the prescribed row sets, and basis columns. The Lean array is indexed by column first, then row. See the complete types and axiom reports in [VERIFICATION.md](VERIFICATION.md).
+
+| Module | Proofs |
+|---|---|
+| [Grid](RotaHighGirth/Grid.lean) | Hall matching covering all saturated labels with optional forbidden labels and proper-grid existence. |
+| [Geometry](RotaHighGirth/Geometry.lean) | Girth bound on coloops, Lemmas 3.1 and 3.2 in Mathlib matroids. For Lemma 3.2 each exceptional outgoing label is a coloop of the same set of size n+1. |
+| [Count](RotaHighGirth/Count.lean) | Two-step counting from `Active` and `Branches` data, including all discard counts and surviving pairs. The reverse-switch conditions are proved in Local. |
+| [Reverse](RotaHighGirth/Reverse.lean) | Reversal, the loss of at most three indices and the new distance bound. |
+| [Bounded](RotaHighGirth/Bounded.lean) | Minimum cost, frequency preservation, orientation and the contradiction for an active family. |
+| [Paths](RotaHighGirth/Paths.lean), [Moves](RotaHighGirth/Moves.lean), [Simultaneous](RotaHighGirth/Simultaneous.lean) | Lemma 2.1, with Grid. The theorem `simultaneous` gives a bijection and proves that swapping any subset of paired endpoints preserves properness. |
+| [Neighborhood](RotaHighGirth/Neighborhood.lean), [Local](RotaHighGirth/Local.lean) | Local optimality under single-path switches, transfers and both reverse-switch tests. |
+| [Pencil](RotaHighGirth/Pencil.lean) | Under the cap, any three nearby bad hyperplanes must share an independent set of size n−2. Two successive transfers exclude this configuration. This closes `boundedMultiplicity` and its expanded form `boundedGrid`. |
+| [Far](RotaHighGirth/Far.lean) | Corollary 2.4, `farCorollary`. At most three bad flats at depths zero through two meet in at most n−3 used labels. Both lower bounds, including the factor 3(n−1), are in integer form. |
+| [LocalFar](RotaHighGirth/LocalFar.lean) | A bad hyperplane missing many occurrences, obtained inside the local neighborhood. |
+| [Spread](RotaHighGirth/Spread.lean), [Concentration](RotaHighGirth/Concentration.lean) | Integer thresholds, floor estimates, the final contradiction and conversion to real powers. |
+| [Color](RotaHighGirth/SpreadColor.lean), [Reserve](RotaHighGirth/SpreadReserve.lean) | Deterministic color assignment and reserved columns for simultaneous omissions. |
+| [Balance](RotaHighGirth/SpreadBalance.lean), [Robust](RotaHighGirth/SpreadRobust.lean) | Keep the reservations, balance heavy labels, then optimize cost within a bounded number of changed memberships. |
+| [Selection](RotaHighGirth/SpreadSelection.lean), [Light](RotaHighGirth/Light.lean) | Construct the light-pair family and prove Theorem 1.2 in both forms. |
+
+## How the formal argument differs
+
+Corollary 2.4 uses the manuscript’s ten-switch hypothesis. `Reach` charges two units per connected alternating path, so `Local M B G 20` excludes any cheaper proper grid reachable from G in at most ten moves. The theorem `Reach.intrusion_le` bounds the resulting number of new column memberships.
+
+The proof of Theorem 1.2 replaces the paper's random sampling with a deterministic construction. An exponential potential bounds how many labels of any color a row can contain. Reserving columns for repeated pairs of colors guarantees enough joint omissions. The formal local search minimizes 21 times the grid cost plus the number of new column memberships relative to the balanced grid. A cost decrease then beats any change of at most 20 memberships. Each path switch introduces at most two, giving the ten-switch budget.
+
+The Lean results verify the two statements. They do not certify every intermediate argument in the manuscript, the separate example family in Section 6, literature claims or novelty.
 
 An additional [Python diagnostic](paper/check_paths.py) tests 10,538 three-row grids and 550,896 four-row grids for the path-survival diagnostic, plus numerical checks of the cap argument. The finite tests are a way to find errors. They give no guarantee beyond the tested cases.
 
 ## Reproduce the checks
 
-Use Lean and Mathlib v4.36.0 as pinned, Python 3.10 or newer, and a TeX Live installation with pdfLaTeX and latexmk. From the repository root run the following. The first command retrieves the Mathlib cache.
+With the pinned Lean and Mathlib v4.36.0 and Python 3.10 or newer, run these commands from the repository root. The cache command is for initial setup.
 
 ```sh
 lake exe cache get
-lake build
-lake env lean Audit.lean
+python3 scripts/verify.py
+```
+
+[verify.py](scripts/verify.py) builds the proof, runs [Audit.lean](Audit.lean), rejects unexpected axiom dependencies and rechecks each local module with Lean’s kernel. [Replay.lean](scripts/Replay.lean) loads the library dependencies once and replays the project declarations in import order. This uses the same Lean kernel as the build.
+
+Optional finite diagnostics and PDF generation use Python and TeX Live with pdfLaTeX and latexmk.
+
+```sh
 python3 paper/check_paths.py
 (cd paper && latexmk -pdf -halt-on-error rota_high_girth.tex)
 ```
 
-Compare the reported dependencies and counts with [VERIFICATION.md](VERIFICATION.md). The audit covers all 7 exported theorems in the local Lean code.
+The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers all 137 exported theorems in the local Lean code.
 
 ## Review status
 
-- **Done.** Manuscript, internal proof and literature review, executable diagnostics, partial Lean development and axiom audit.
-- **Current.** Private circulation for review. Independent review should check endpoint preservation and the three-column count first. Review the concentration theorem separately, including the local move budget.
-- **Remaining.** Verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
+- **Done.** Manuscript, internal proof and literature review, executable diagnostics, end-to-end Lean verification of Theorems 1.1 and 1.2, Corollary 2.4 and axiom audit.
+- **Current.** The private development branch contains the formal proofs. The v0.1.0 prerelease is unchanged.
+- **Remaining.** Before another release, reconcile the manuscript with the formal construction. Verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
 
 The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository is private. No public reuse license is granted by this release.

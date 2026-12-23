@@ -7,7 +7,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
-public section
+@[expose] public section
 
 open Finset
 
