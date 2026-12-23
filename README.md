@@ -1,12 +1,23 @@
 # Exact rainbow basis decompositions in high-girth matroids
 
-**Cosecant AI · Private manuscript revision after v0.1.0 · 22 December 2026**
+**Two sufficient conditions for all $n$ columns to be bases, formally verified in Lean 4.**
 
-[Read the PDF](paper/rota_high_girth.pdf) · [LaTeX](paper/rota_high_girth.tex) · [Proof review](REVIEW.md) · [Novelty review](NOVELTY.md) · [Lean](RotaHighGirth.lean) · [Check results](VERIFICATION.md)
+Take $n$ bases of a rank-$n$ matroid with girth at least $n-1$. If each label appears in at most $n/2-120$ rows, the rows can be permuted so that every column is a basis. This includes disjoint inputs for $n \ge 242$.
 
-The manuscript gives all n basis columns when the original rank-n matroid has girth at least n − 1 and each label belongs to at most n/2 − 120 rows. A second result gives a concentration condition on any counterexample at this girth.
+The second theorem measures how many entries lie outside the $n$ most frequent labels. For $n \ge 3$, an average of at least $10^4 n^{4/5}$ such entries per row also suffices. This condition can hold only for $n > 10^{20}$.
 
-The argument switches alternating paths between columns while retaining individual row occurrences. It then counts configurations involving a third column. The spread theorem uses a different hypothesis. A deterministic coloring reserves columns that omit selected pairs of labels.
+| Resource | Link |
+|---|---|
+| Paper | [Read the PDF](paper/rota_high_girth.pdf) · [LaTeX source](paper/rota_high_girth.tex) |
+| Theorem 1.1 · Bounded multiplicity | [`RotaHighGirth.boundedGrid`](RotaHighGirth/Pencil.lean#L586) |
+| Theorem 1.2 · Spread | [`RotaHighGirth.spreadGrid`](RotaHighGirth/Light.lean#L29) |
+| Counterexample formulation | [`RotaHighGirth.concentration`](RotaHighGirth/Light.lean#L19) |
+| Corollary 2.4 · Local bound | [`RotaHighGirth.farCorollary`](RotaHighGirth/Far.lean#L18) |
+| Verification | [Lean audit](Audit.lean) · [Build and kernel checks](VERIFICATION.md) |
+| Review | [Proof review](REVIEW.md) · [Prior work and novelty](NOVELTY.md) |
+| Private prerelease | [v0.2.0](https://github.com/cosecantai/rota-high-girth/releases/tag/v0.2.0) · Cosecant AI · 22 December 2026 |
+
+**Related papers** · [Rectangular rainbow bases](https://github.com/cosecantai/rota-rectangular) · [Few extra parallel classes](https://github.com/cosecantai/rota-small-excess)
 
 ## What is verified
 
@@ -67,7 +78,7 @@ The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers
 ## Review status
 
 - **Done.** Internal review, finite diagnostics, end-to-end Lean verification of Theorems 1.1 and 1.2 and Corollary 2.4, revised manuscript and PDF, and [literature comparison](NOVELTY.md) dated 22 December 2026.
-- **Current.** Private `manuscript-review` branch based on verified commit `26a0fcb`. The revised proof uses deterministic color reservations. Section 6 separates both tests from the paving cases. The v0.1.0 release is unchanged.
+- **Current.** Private prerelease `v0.2.0` includes the proofs from [`26a0fcb`](https://github.com/cosecantai/rota-high-girth/commit/26a0fcb) and the revised manuscript. Section 6 illustrates how the two conditions extend beyond the paving cases. The [earlier prerelease](https://github.com/cosecantai/rota-high-girth/releases/tag/v0.1.0) preserves the partial verification.
 - **Remaining.** Review the three-column count, the local search budget and the examples in Section 6. Obtain independent human review of the mathematics and priority, then confirm citations, contributors, authorship and distribution terms before submission.
 
 The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository is private. No public reuse license is granted by this release.
